@@ -1,50 +1,95 @@
 # ==============================================================================
-#  STAYAWAY (PMS) — DOCKER COMPOSE MULTI-SERVICE ORCHESTRATION
+#  STAYAWAY (PMS) — DOCKER COMPOSE (AWS EC2 t3.micro, 1 GB RAM + 2 GB swap)
 # ==============================================================================
-#  • Production URL  : https://stayaway.io.vn
-#  • Backend Image   : ghcr.io/dargits/roomi-backend:latest
-#  • Frontend Image  : ghcr.io/dargits/roomi-frontend:latest
-#  • Orchestration   : Managed automatically by .github/workflows/deploy.yml
-#  • Release Version : v1.0.4 (Update)
+#  • Production URL : https://stay.shyit.id.vn (Nginx trên host -> 127.0.0.1:3000)
+#  • Images         : ghcr.io/dargits/roomi-{backend,frontend}:${IMAGE_TAG}
+#  • Secrets        : KHÔNG đặt giá trị mặc định ở đây. Tất cả nằm trong .env
+#                     (do workflow deploy.yml tạo từ GitHub Secrets, quyền 600).
+#  • Server chỉ pull image, không build (build sections dùng cho máy local).
 # ==============================================================================
 
 services:
   # ────────────────────────────────────────────────────────────────────────────
-  # 1. BACKEND SERVICE (Spring Boot 3 + JDK 17 Alpine)
+  # 1. DATABASE (MySQL 8.4 LTS) — tinh chỉnh cho máy 1 GB RAM
+  # ────────────────────────────────────────────────────────────────────────────
+  db:
+    image: mysql:8.4
+    container_name: stayaway_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Thiếu DB_ROOT_PASSWORD trong .env}
+      MYSQL_DATABASE: ${DB_NAME:-stay}
+      MYSQL_USER: ${DB_USER:-stay_app}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Thiếu DB_PASSWORD trong .env}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --innodb-buffer-pool-size=128M
+      - --innodb-log-buffer-size=8M
+      - --performance-schema=OFF
+      - --max-connections=40
+      - --table-open-cache=256
+      - --skip-name-resolve
+    volumes:
+      - db_data:/var/lib/mysql
+    # Không publish cổng 3306: chỉ backend trong mạng nội bộ Docker truy cập được
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    mem_limit: 400m
+    networks:
+      - stayaway_network
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ────────────────────────────────────────────────────────────────────────────
+  # 2. BACKEND (Spring Boot 3 + JDK 17)
   # ────────────────────────────────────────────────────────────────────────────
   backend:
-    image: ghcr.io/dargits/roomi-backend:latest
+    image: ghcr.io/dargits/roomi-backend:${IMAGE_TAG:-latest}
     build:
       context: ./backend
       dockerfile: Dockerfile
     container_name: stayaway_backend
-    restart: always
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
     ports:
-      - "8080:8080"
+      # Chỉ lắng nghe trên localhost của EC2 (Docker bỏ qua ufw nên phải bind rõ)
+      - "127.0.0.1:8080:8080"
     environment:
-      - SERVER_PORT=8080
-      # Thông tin kết nối MySQL Database (Được nạp tự động qua file .env từ VPS)
-      - SPRING_DATASOURCE_URL=${DB_URL:-jdbc:mysql://roomi-db:3306/stay?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true}
-      - SPRING_DATASOURCE_USERNAME=${DB_USER:-root}
-      - SPRING_DATASOURCE_PASSWORD=${DB_PASS:-}
-      # Cloudinary CDN lưu trữ ảnh tải lên
-      - CLOUDINARY_CLOUD_NAME=${CLOUDINARY_CLOUD_NAME:-dnyemotdi}
-      - CLOUDINARY_API_KEY=${CLOUDINARY_API_KEY:-335926358811657}
-      - CLOUDINARY_API_SECRET=${CLOUDINARY_API_SECRET:-THoIMwShILj82kviKDJOrWEZ_tY}
-      # Telegram Bot Cloud Backup
-      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-8227232435:AAHJJz3XQzLAdrac-ZYyMw0cJbSAWPM4p8Y}
-      - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID:-6865922651}
-      - TELEGRAM_BACKUP_ENABLED=${TELEGRAM_BACKUP_ENABLED:-true}
-      # Domain ứng dụng & Email links
-      - APP_DOMAIN=${APP_DOMAIN:-https://stayaway.io.vn}
-      - APP_FRONTEND_URL=${APP_FRONTEND_URL:-https://stayaway.io.vn}
-      # Resend Transactional Email Service
-      - RESEND_API_KEY=${RESEND_API_KEY:-}
-      - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL:-StayAway PMS <noreply@stayaway.io.vn>}
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+      SERVER_PORT: "8080"
+      SPRING_DATASOURCE_URL: "jdbc:mysql://db:3306/${DB_NAME:-stay}?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&characterEncoding=UTF-8"
+      SPRING_DATASOURCE_USERNAME: ${DB_USER:-stay_app}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?Thiếu DB_PASSWORD trong .env}
+      # Gemini AI (tùy chọn)
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      # Cloudinary CDN
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
+      # Telegram backup — mặc định TẮT (bản backup chứa dữ liệu cá nhân)
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      TELEGRAM_BACKUP_ENABLED: ${TELEGRAM_BACKUP_ENABLED:-false}
+      # Domain & email links
+      APP_DOMAIN: ${APP_DOMAIN:-https://stay.shyit.id.vn}
+      APP_FRONTEND_URL: ${APP_FRONTEND_URL:-https://stay.shyit.id.vn}
+      # Resend transactional email
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL:-StayAway PMS <noreply@stayaway.io.vn>}
+      # Giới hạn heap JVM cho máy 1 GB
+      JAVA_TOOL_OPTIONS: "-Xms128m -Xmx320m -XX:+UseSerialGC -Xss512k"
     volumes:
       - ./backups:/app/backups
+    mem_limit: 600m
     networks:
       - stayaway_network
     logging:
@@ -54,21 +99,22 @@ services:
         max-file: "3"
 
   # ────────────────────────────────────────────────────────────────────────────
-  # 2. FRONTEND SERVICE (React 18 + Vite + Nginx Alpine)
+  # 3. FRONTEND (React 18 + Vite, phục vụ bằng Nginx Alpine, proxy /api -> backend)
   # ────────────────────────────────────────────────────────────────────────────
   frontend:
-    image: ghcr.io/dargits/roomi-frontend:latest
+    image: ghcr.io/dargits/roomi-frontend:${IMAGE_TAG:-latest}
     build:
       context: ./frontend
       dockerfile: Dockerfile
       args:
         - VITE_API_BASE_URL=${VITE_API_BASE_URL_PROD:-/api/v1}
     container_name: stayaway_frontend
-    restart: always
-    ports:
-      - "3000:80"
+    restart: unless-stopped
     depends_on:
       - backend
+    ports:
+      - "127.0.0.1:3000:80"
+    mem_limit: 64m
     networks:
       - stayaway_network
     logging:
@@ -77,9 +123,10 @@ services:
         max-size: "10m"
         max-file: "3"
 
-# ──────────────────────────────────────────────────────────────────────────────
-# NETWORKS CONFIGURATION
-# ──────────────────────────────────────────────────────────────────────────────
+volumes:
+  db_data:
+    name: stayaway_db_data
+
 networks:
   stayaway_network:
     name: stayaway_network

@@ -1,11 +1,15 @@
 # ==============================================================================
-# STAYAWAY - AUTOMATED CI/CD & ZERO-DOWNTIME DEPLOYMENT PIPELINE
+# STAYAWAY - CI/CD PIPELINE (GitHub Actions -> GHCR -> AWS EC2)
 # ==============================================================================
-# Production URL: https://stayaway.io.vn/
-# API Endpoint  : https://stayaway.io.vn/api/v1
+# Production URL: https://stay.shyit.id.vn/
 # Registry      : GitHub Container Registry (ghcr.io)
-# Target Server : AWS EC2 Ubuntu Server (Docker & Nginx Reverse Proxy)
-# Release       : v1.0.4 (Update)
+# Target Server : AWS EC2 t3.micro (ap-southeast-1), Docker Compose + Nginx host
+# Bảo mật deploy:
+#   • Cổng 22 mặc định chỉ mở cho IP của bạn. Mỗi lần deploy, workflow dùng
+#     GitHub OIDC để nhận quyền AWS tạm thời (không lưu Access Key), mở cổng 22
+#     cho đúng IP /32 của runner, SSH deploy, rồi luôn xóa rule đó.
+#   • Mọi secret nằm trong GitHub Secrets (environment "production"), được ghi
+#     ra file .env (quyền 600) trên server lúc deploy.
 # ==============================================================================
 
 name: CI/CD - StayAway Production Pipeline
@@ -39,8 +43,9 @@ env:
   REGISTRY: ghcr.io
   IMAGE_BACKEND: ghcr.io/dargits/roomi-backend
   IMAGE_FRONTEND: ghcr.io/dargits/roomi-frontend
-  PRODUCTION_DOMAIN: https://stayaway.io.vn
+  PRODUCTION_DOMAIN: https://stay.shyit.id.vn
   PRODUCTION_API_URL: /api/v1
+  AWS_REGION: ap-southeast-1
 
 jobs:
   # ============================================================================
@@ -111,7 +116,7 @@ jobs:
     needs: [test-backend, test-frontend]
     if: github.event_name == 'workflow_dispatch' || (github.ref == 'refs/heads/main' && github.event_name == 'push')
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
 
     steps:
       - name: Checkout source code
@@ -131,154 +136,170 @@ jobs:
         uses: docker/build-push-action@v5
         with:
           context: ./backend
+          platforms: linux/amd64
           push: true
           tags: |
             ${{ env.IMAGE_BACKEND }}:latest
             ${{ env.IMAGE_BACKEND }}:${{ github.sha }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
 
       - name: Build & Push Frontend Image
         uses: docker/build-push-action@v5
         with:
           context: ./frontend
+          platforms: linux/amd64
           push: true
           build-args: |
             VITE_API_BASE_URL=${{ env.PRODUCTION_API_URL }}
           tags: |
             ${{ env.IMAGE_FRONTEND }}:latest
             ${{ env.IMAGE_FRONTEND }}:${{ github.sha }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,mode=max,scope=frontend
 
   # ============================================================================
-  # JOB 4: ZERO-DOWNTIME REMOTE DEPLOYMENT (AWS VPS)
+  # JOB 4: DEPLOY TO AWS EC2 (OIDC + mở cổng 22 tạm thời cho IP runner)
   # ============================================================================
   deploy:
-    name: Deploy to VPS (stayaway.io.vn)
+    name: Deploy to AWS EC2 (stay.shyit.id.vn)
     needs: [build-and-push]
     if: github.event_name == 'workflow_dispatch' || (github.ref == 'refs/heads/main' && github.event_name == 'push')
     runs-on: ubuntu-latest
     environment: production
-    timeout-minutes: 15
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: read
+      id-token: write   # cần cho GitHub OIDC -> AWS STS
 
     steps:
-      - name: Checkout source code
-        uses: actions/checkout@v4
+      - name: Configure AWS credentials (OIDC, không dùng Access Key)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
 
-      - name: Execute Deployment on VPS via SSH
+      - name: Get runner public IP
+        id: ip
+        run: |
+          IP=$(curl -fsS https://checkip.amazonaws.com | tr -d '[:space:]')
+          echo "Runner IP: $IP"
+          echo "ip=$IP" >> "$GITHUB_OUTPUT"
+
+      - name: Open SSH (22) for this runner only
+        run: |
+          aws ec2 authorize-security-group-ingress \
+            --group-id "${{ secrets.AWS_SG_ID }}" \
+            --ip-permissions "IpProtocol=tcp,FromPort=22,ToPort=22,IpRanges=[{CidrIp=${{ steps.ip.outputs.ip }}/32,Description=gha-run-${{ github.run_id }}}]"
+          sleep 5
+
+      - name: Deploy on EC2 via SSH
         uses: appleboy/ssh-action@v1.0.3
+        env:
+          IMAGE_TAG: ${{ github.sha }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DB_ROOT_PASSWORD: ${{ secrets.DB_ROOT_PASSWORD }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+          CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+          CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_BACKUP_ENABLED: ${{ vars.TELEGRAM_BACKUP_ENABLED || 'false' }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          RESEND_FROM_EMAIL: ${{ secrets.RESEND_FROM_EMAIL || 'StayAway PMS <noreply@stayaway.io.vn>' }}
         with:
           host: ${{ secrets.SERVER_HOST }}
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           command_timeout: 15m
+          envs: IMAGE_TAG,GHCR_USER,GHCR_TOKEN,DB_ROOT_PASSWORD,DB_PASSWORD,GEMINI_API_KEY,CLOUDINARY_CLOUD_NAME,CLOUDINARY_API_KEY,CLOUDINARY_API_SECRET,TELEGRAM_BOT_TOKEN,TELEGRAM_CHAT_ID,TELEGRAM_BACKUP_ENABLED,RESEND_API_KEY,RESEND_FROM_EMAIL
           script: |
-            set -e
+            set -euo pipefail
             echo "=================================================================="
-            echo "STAYAWAY VPS DEPLOYMENT - $(date '+%Y-%m-%d %H:%M:%S')"
+            echo "STAYAWAY EC2 DEPLOYMENT - $(date '+%Y-%m-%d %H:%M:%S') - ${IMAGE_TAG}"
             echo "=================================================================="
 
-            # 1. Locate project directory
+            # 1. Lấy docker-compose.yml mới nhất từ repo (server không build code)
             PROJECT_DIR="$HOME/stayaway"
-            if [ ! -d "$PROJECT_DIR" ]; then
-              [ -d "/var/www/stayaway" ] && PROJECT_DIR="/var/www/stayaway" || \
-                git clone https://github.com/dargits/roomi.git "$PROJECT_DIR"
+            if [ ! -d "$PROJECT_DIR/.git" ]; then
+              git clone --depth 1 https://github.com/dargits/roomi.git "$PROJECT_DIR"
             fi
             cd "$PROJECT_DIR"
-            echo "[INFO] Working Directory: $(pwd)"
-
-            # 2. Sync latest code from main branch
-            git remote set-url origin https://github.com/dargits/roomi.git 2>/dev/null || true
-            git fetch origin main
+            git fetch --depth 1 origin main
             git reset --hard origin/main
             echo "[OK] Code synced: $(git log -1 --oneline)"
 
-            # 3. Configure environment file (.env)
-            DB_PASS=$(docker inspect roomi-db \
-              -f '{{range .Config.Env}}{{println .}}{{end}}' 2>/dev/null \
-              | grep MYSQL_ROOT_PASSWORD | cut -d= -f2 || echo "")
-            DB_NET=$(docker inspect roomi-db \
-              -f '{{range $k,$v := .NetworkSettings.Networks}}{{println $k}}{{end}}' 2>/dev/null \
-              | head -n1 || echo "")
+            # 2. Ghi .env từ GitHub Secrets (giá trị bọc nháy đơn = Compose đọc nguyên văn)
+            umask 077
+            {
+              printf "IMAGE_TAG='%s'\n"               "$IMAGE_TAG"
+              printf "DB_NAME='stay'\n"
+              printf "DB_USER='stay_app'\n"
+              printf "DB_ROOT_PASSWORD='%s'\n"        "$DB_ROOT_PASSWORD"
+              printf "DB_PASSWORD='%s'\n"             "$DB_PASSWORD"
+              printf "GEMINI_API_KEY='%s'\n"          "$GEMINI_API_KEY"
+              printf "CLOUDINARY_CLOUD_NAME='%s'\n"   "$CLOUDINARY_CLOUD_NAME"
+              printf "CLOUDINARY_API_KEY='%s'\n"      "$CLOUDINARY_API_KEY"
+              printf "CLOUDINARY_API_SECRET='%s'\n"   "$CLOUDINARY_API_SECRET"
+              printf "TELEGRAM_BOT_TOKEN='%s'\n"      "$TELEGRAM_BOT_TOKEN"
+              printf "TELEGRAM_CHAT_ID='%s'\n"        "$TELEGRAM_CHAT_ID"
+              printf "TELEGRAM_BACKUP_ENABLED='%s'\n" "$TELEGRAM_BACKUP_ENABLED"
+              printf "RESEND_API_KEY='%s'\n"          "$RESEND_API_KEY"
+              printf "RESEND_FROM_EMAIL='%s'\n"       "$RESEND_FROM_EMAIL"
+              printf "VITE_API_BASE_URL_PROD='/api/v1'\n"
+            } > .env
+            chmod 600 .env
+            umask 022
+            echo "[OK] .env written (mode 600)"
 
-            cat > .env <<EOF
-            DB_URL=jdbc:mysql://roomi-db:3306/stay?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
-            DB_USER=root
-            DB_PASS=${DB_PASS}
-            VITE_API_BASE_URL_PROD=/api/v1
-            RESEND_API_KEY=${{ secrets.RESEND_API_KEY }}
-            RESEND_FROM_EMAIL=${{ secrets.RESEND_FROM_EMAIL || 'StayAway PMS <noreply@stayaway.io.vn>' }}
-            EOF
-            echo "[OK] Environment (.env) generated successfully"
+            # 3. Pull image theo đúng commit SHA (dễ rollback), rồi logout ngay
+            echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+            docker compose pull
+            docker logout ghcr.io
+            echo "[OK] Images pulled: ${IMAGE_TAG}"
 
-            # 4. Log in to GHCR and pull pre-built images
-            echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin 2>/dev/null || true
-            echo "[INFO] Pulling pre-built images from GHCR..."
-            docker compose pull || docker-compose pull
-            echo "[OK] Images pulled successfully"
-
-            # 4.1 Cấp toàn quyền cho thư mục sao lưu trên VPS host để container user spring có quyền ghi
+            # 4. Thư mục backup (home của ubuntu mặc định 750 nên người ngoài không vào được)
             mkdir -p backups
-            chmod -R 777 backups 2>/dev/null || sudo chmod -R 777 backups 2>/dev/null || true
-            echo "[OK] Backups storage directory permissions verified"
+            chmod 777 backups
 
-            # 5. Recreate and start containers with zero-downtime
-            docker compose up -d --remove-orphans || \
-              docker-compose up -d --remove-orphans
+            # 5. Khởi động lại container (DB chỉ tạo mới lần đầu, dữ liệu nằm trong volume)
+            docker compose up -d --no-build --remove-orphans
             echo "[OK] Containers started"
 
-            # 6. Attach backend & frontend to database network
-            if [ -n "$DB_NET" ]; then
-              docker network connect "$DB_NET" stayaway_backend 2>/dev/null || true
-              docker network connect "$DB_NET" stayaway_frontend 2>/dev/null || true
-              docker restart stayaway_backend 2>/dev/null || true
-              docker restart stayaway_frontend 2>/dev/null || true
-              echo "[OK] Backend & Frontend connected to Database network: $DB_NET"
-            else
-              docker restart stayaway_backend 2>/dev/null || true
-              docker restart stayaway_frontend 2>/dev/null || true
-            fi
-
-            # 7. Health check (up to 150 seconds)
-            echo "[INFO] Performing health check on backend & frontend services..."
-            for i in $(seq 1 30); do
-              BE_OK=false
-              FE_OK=false
-
-              if curl -sf http://localhost:8080/api/v1/hotel-setting/public > /dev/null 2>&1 || \
-                 curl -sf http://localhost:8080/api/v1/room-types/public > /dev/null 2>&1; then
-                BE_OK=true
-              fi
-
-              if curl -sf http://localhost:3000/api/v1/hotel-setting/public > /dev/null 2>&1 || \
-                 curl -sf http://localhost:3000/api/v1/room-types/public > /dev/null 2>&1; then
-                FE_OK=true
-              fi
-
+            # 6. Health check (tối đa ~200 giây, Spring Boot khởi động chậm trên t3.micro)
+            echo "[INFO] Health check..."
+            for i in $(seq 1 40); do
+              BE_OK=false; FE_OK=false
+              curl -sf http://127.0.0.1:8080/api/v1/hotel-setting/public >/dev/null 2>&1 && BE_OK=true
+              curl -sf http://127.0.0.1:3000/api/v1/hotel-setting/public >/dev/null 2>&1 && FE_OK=true
               if [ "$BE_OK" = true ] && [ "$FE_OK" = true ]; then
-                echo "[OK] Both Backend and Frontend services are healthy and communicating"
+                echo "[OK] Backend & Frontend healthy"
                 break
               fi
-
-              if [ "$i" -eq 30 ]; then
-                echo "[ERROR] Health check reached timeout (BE_OK=$BE_OK, FE_OK=$FE_OK)!"
-                echo "=== LATEST BACKEND LOGS ==="
-                docker logs stayaway_backend --tail=80 2>&1 || true
-                echo "=== LATEST FRONTEND LOGS ==="
-                docker logs stayaway_frontend --tail=80 2>&1 || true
+              if [ "$i" -eq 40 ]; then
+                echo "[ERROR] Health check timeout (BE=$BE_OK, FE=$FE_OK)"
+                docker compose ps
+                echo "=== BACKEND LOGS ===";  docker logs stayaway_backend  --tail=80 2>&1 || true
+                echo "=== FRONTEND LOGS ==="; docker logs stayaway_frontend --tail=40 2>&1 || true
                 exit 1
-              else
-                echo "  - Attempt $i/30 (BE=$BE_OK, FE=$FE_OK) — retrying in 5 seconds..."
-                sleep 5
               fi
+              echo "  - Attempt $i/40 (BE=$BE_OK, FE=$FE_OK), retry in 5s..."
+              sleep 5
             done
 
-            # 8. Prune unused images
-            docker image prune -f > /dev/null 2>&1 || true
-            echo "[OK] Dangling images pruned"
+            # 7. Dọn image cũ để tiết kiệm ổ 8 GB
+            docker image prune -af --filter "until=72h" >/dev/null 2>&1 || true
+            free -h
+            echo "[SUCCESS] Deployed ${IMAGE_TAG} at $(date '+%Y-%m-%d %H:%M:%S')"
 
-            echo "=================================================================="
-            echo "[SUCCESS] Deployment completed successfully at $(date '+%Y-%m-%d %H:%M:%S')"
-            echo "Production URL: https://stayaway.io.vn"
-            echo "=================================================================="
+      - name: Close SSH rule (always)
+        if: always() && steps.ip.outputs.ip != ''
+        run: |
+          aws ec2 revoke-security-group-ingress \
+            --group-id "${{ secrets.AWS_SG_ID }}" \
+            --ip-permissions "IpProtocol=tcp,FromPort=22,ToPort=22,IpRanges=[{CidrIp=${{ steps.ip.outputs.ip }}/32}]" \
+            || echo "[WARN] Không xóa được rule, hãy kiểm tra Security group thủ công"
