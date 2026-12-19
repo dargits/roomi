@@ -256,7 +256,14 @@ jobs:
             umask 022
             echo "[OK] .env written (mode 600)"
 
-            # 3. Pull image theo đúng commit SHA (dễ rollback), rồi logout ngay
+            # 3. Dọn image/cache không dùng TRƯỚC khi pull (ổ đĩa nhỏ).
+            #    Image của container đang chạy được giữ lại; muốn rollback thì pull lại SHA cũ từ GHCR.
+            echo "[INFO] Disk before cleanup: $(df -h / | awk 'NR==2{print $4" free of "$2}')"
+            docker image prune -af >/dev/null 2>&1 || true
+            docker builder prune -af >/dev/null 2>&1 || true
+            echo "[INFO] Disk after cleanup:  $(df -h / | awk 'NR==2{print $4" free of "$2}')"
+
+            # 3b. Pull image theo đúng commit SHA, rồi logout ngay
             echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
             docker compose pull
             docker logout ghcr.io
@@ -291,9 +298,10 @@ jobs:
               sleep 5
             done
 
-            # 7. Dọn image cũ để tiết kiệm ổ 8 GB
-            docker image prune -af --filter "until=72h" >/dev/null 2>&1 || true
+            # 7. Dọn image cũ vừa bị thay thế
+            docker image prune -af >/dev/null 2>&1 || true
             free -h
+            df -h /
             echo "[SUCCESS] Deployed ${IMAGE_TAG} at $(date '+%Y-%m-%d %H:%M:%S')"
 
       - name: Close SSH rule (always)
