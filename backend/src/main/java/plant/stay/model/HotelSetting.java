@@ -177,7 +177,7 @@ public class HotelSetting {
 
     /**
      * Cấu hình Telegram Bot Cloud & Quản lý tài khoản truy cập:
-     * - telegramBotToken: Token của Bot (nếu để trống sẽ dùng Bot hệ thống mặc định @ohhwsbot)
+     * - telegramBotToken: Token của Bot (nếu để trống sẽ dùng biến môi trường TELEGRAM_BOT_TOKEN nếu có)
      * - telegramChatIds: Danh sách Chat ID tài khoản được phép truy cập & nhận sao lưu (phân tách bởi dấu phẩy hoặc xuống dòng)
      * - telegramBackupEnabled: Bật/tắt tự động gửi bản sao lưu lên Telegram Bot
      */
@@ -185,12 +185,11 @@ public class HotelSetting {
     private String telegramBotToken;
 
     @Column(name = "telegram_chat_ids", columnDefinition = "TEXT")
-    @Builder.Default
-    private String telegramChatIds = "6865922651";
+    private String telegramChatIds;
 
     @Column(name = "telegram_backup_enabled")
     @Builder.Default
-    private Boolean telegramBackupEnabled = true;
+    private Boolean telegramBackupEnabled = false;
 
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)

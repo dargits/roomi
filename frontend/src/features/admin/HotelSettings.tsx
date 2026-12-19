@@ -91,8 +91,8 @@ const HotelSettings: React.FC = () => {
     maxSessionLifetimeHours: 24,
     publicInvoiceLookupEnabled: true,
     telegramBotToken: '',
-    telegramChatIds: '6865922651',
-    telegramBackupEnabled: true
+    telegramChatIds: '',
+    telegramBackupEnabled: false
   });
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -191,8 +191,8 @@ const HotelSettings: React.FC = () => {
         rest.maxSessionLifetimeHours = rest.maxSessionLifetimeHours || 24;
         rest.publicInvoiceLookupEnabled = rest.publicInvoiceLookupEnabled !== false;
         rest.telegramBotToken = rest.telegramBotToken || '';
-        rest.telegramChatIds = rest.telegramChatIds || '6865922651';
-        rest.telegramBackupEnabled = rest.telegramBackupEnabled !== false;
+        rest.telegramChatIds = rest.telegramChatIds || '';
+        rest.telegramBackupEnabled = rest.telegramBackupEnabled === true;
         setSettings(rest);
       }
     } catch (error) {
@@ -882,7 +882,7 @@ const HotelSettings: React.FC = () => {
                     Telegram Bot Token <span className="font-normal text-on-surface-variant">(Tùy chọn)</span>
                   </label>
                   <span className="text-[11px] text-sky-600 bg-sky-50 px-2 py-0.5 rounded border border-sky-200 font-medium">
-                    Bot mặc định: @ohhwsbot
+                    Lấy token từ @BotFather
                   </span>
                 </div>
                 <div className="relative">
@@ -891,7 +891,7 @@ const HotelSettings: React.FC = () => {
                     name="telegramBotToken"
                     value={settings.telegramBotToken || ''}
                     onChange={handleChange}
-                    placeholder="8227232435:AAHJJz3XQzLAdrac-ZYyMw0cJbSAWPM4p8Y (Để trống để dùng Bot mặc định)"
+                    placeholder="123456789:ABCdefGHIjklMNOpqrsTUVwxyz (Để trống để dùng cấu hình môi trường)"
                     className="w-full h-[42px] px-4 pr-12 text-sm bg-white border border-border-grey rounded-xl focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 outline-none font-mono transition-all placeholder:text-on-surface-variant/40"
                   />
                   <button
@@ -925,7 +925,7 @@ const HotelSettings: React.FC = () => {
                   rows={4}
                   value={settings.telegramChatIds || ''}
                   onChange={handleChange}
-                  placeholder={"6865922651\n123456789\n987654321"}
+                  placeholder={"123456789\n987654321"}
                   className="w-full font-mono text-sm bg-surface-container-low border border-border-grey rounded-xl p-4 text-on-surface focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 outline-none transition-all placeholder:text-on-surface-variant/40"
                 />
 
@@ -984,7 +984,7 @@ const HotelSettings: React.FC = () => {
                     Khởi động Bot
                   </div>
                   <p className="text-sky-900/80 leading-relaxed">
-                    Mở ứng dụng Telegram trên máy hoặc điện thoại, tìm kiếm <strong>@ohhwsbot</strong> rồi ấn nút <strong>START</strong> để kích hoạt cuộc trò chuyện.
+                    Mở ứng dụng Telegram trên máy hoặc điện thoại, tìm kiếm Bot Telegram bạn đã cấu hình (tạo qua <strong>@BotFather</strong>) rồi ấn nút <strong>START</strong> để kích hoạt cuộc trò chuyện.
                   </p>
                 </div>
 
@@ -994,7 +994,7 @@ const HotelSettings: React.FC = () => {
                     Lấy số Chat ID
                   </div>
                   <p className="text-sky-900/80 leading-relaxed">
-                    Tìm kiếm bot <strong>@userinfobot</strong> trên Telegram và bấm Start, bot sẽ gửi lại thông tin chứa dòng <code>Id: 6865922651</code>.
+                    Tìm kiếm bot <strong>@userinfobot</strong> trên Telegram và bấm Start, bot sẽ gửi lại thông tin chứa dòng <code>Id: 123456789</code>.
                   </p>
                 </div>
 

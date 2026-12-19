@@ -629,10 +629,7 @@ public class DatabaseSchemaMigration implements CommandLineRunner {
         // Đảm bảo các cột cấu hình Telegram Bot trong hotel_settings sẵn sàng
         addColumnIfNotExists("hotel_settings", "telegram_bot_token", "VARCHAR(255) NULL");
         addColumnIfNotExists("hotel_settings", "telegram_chat_ids", "TEXT NULL");
-        addColumnIfNotExists("hotel_settings", "telegram_backup_enabled", "BOOLEAN DEFAULT TRUE");
-        try {
-            jdbcTemplate.execute("UPDATE hotel_settings SET telegram_chat_ids = '6865922651' WHERE telegram_chat_ids IS NULL OR TRIM(telegram_chat_ids) = ''");
-        } catch (Exception ignored) {}
+        addColumnIfNotExists("hotel_settings", "telegram_backup_enabled", "BOOLEAN DEFAULT FALSE");
 
         // Đảm bảo cột cloud_url trong system_backups
         addColumnIfNotExists("system_backups", "cloud_url", "VARCHAR(500) NULL");

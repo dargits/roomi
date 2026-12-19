@@ -104,7 +104,9 @@ describe('LoginPage Component', () => {
     });
   });
 
-  it('does not render demo accounts dropdown', async () => {
+  it('automatically logs in when clicking a mock demo account', async () => {
+    mockLogin.mockResolvedValueOnce({ success: true });
+
     await act(async () => {
       render(
         <MemoryRouter>
@@ -113,6 +115,20 @@ describe('LoginPage Component', () => {
       );
     });
 
-    expect(screen.queryByText(/Tài khoản Demo/i)).not.toBeInTheDocument();
+    // Open demo dropdown
+    const demoToggleBtn = screen.getByText(/Tài khoản Demo/i);
+    await act(async () => {
+      fireEvent.click(demoToggleBtn);
+    });
+
+    // Click on a role item (e.g. Quản trị viên)
+    const adminRoleItem = screen.getByText('Quản trị viên');
+    await act(async () => {
+      fireEvent.click(adminRoleItem);
+    });
+
+    await waitFor(() => {
+      expect(mockLogin).toHaveBeenCalledWith('admin', 'pass@123', false);
+    });
   });
 });
