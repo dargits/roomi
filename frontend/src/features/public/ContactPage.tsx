@@ -17,7 +17,7 @@ const ContactPage: React.FC = () => {
     title: 'Liên Hệ & Hỗ Trợ Đặt Chỗ',
     description: 'Liên hệ đội ngũ chăm sóc khách hàng của Stay Away 24/7. Hỗ trợ giải đáp thông tin phòng nghỉ, đặt tiệc, hội nghị và dịch vụ xe đưa đón.',
     keywords: 'liên hệ stay away, hotline đặt phòng, địa chỉ khách sạn, tư vấn đặt phòng',
-    canonical: 'https://stayaway.io.vn/contact'
+    canonical: 'https://stay.shyit.id.vn/contact'
   });
 
   const { hotelSetting } = useAppConfig();

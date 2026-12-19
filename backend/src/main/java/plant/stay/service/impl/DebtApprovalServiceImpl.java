@@ -774,7 +774,7 @@ public class DebtApprovalServiceImpl implements DebtApprovalService {
         String hotelName = hotelSetting != null && hotelSetting.getPropertyName() != null ? hotelSetting.getPropertyName() : "STAYAWAY HOTEL";
         String hotelPhone = hotelSetting != null && hotelSetting.getPhone() != null ? hotelSetting.getPhone() : "1900 6868";
         String hotelAddress = hotelSetting != null && hotelSetting.getAddress() != null ? hotelSetting.getAddress() : "";
-        String hotelEmail = hotelSetting != null && hotelSetting.getEmail() != null ? hotelSetting.getEmail() : "support@stayaway.io.vn";
+        String hotelEmail = hotelSetting != null && hotelSetting.getEmail() != null ? hotelSetting.getEmail() : "support@stay.shyit.id.vn";
 
         Booking booking = debt.getBooking();
         Invoice inv = debt.getInvoice();

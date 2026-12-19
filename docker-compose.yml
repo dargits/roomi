@@ -84,7 +84,7 @@ services:
       APP_FRONTEND_URL: ${APP_FRONTEND_URL:-https://stay.shyit.id.vn}
       # Resend transactional email
       RESEND_API_KEY: ${RESEND_API_KEY:-}
-      RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL:-StayAway PMS <noreply@stayaway.io.vn>}
+      RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL:-StayAway PMS <noreply@stay.shyit.id.vn>}
       # Giới hạn heap JVM cho máy 1 GB
       # Ghi đè JAVA_OPTS của Dockerfile (mặc định -Xmx512m + G1GC, quá lớn cho 1 GB)
       JAVA_OPTS: "-Xms128m -Xmx320m -XX:+UseSerialGC -Xss512k"

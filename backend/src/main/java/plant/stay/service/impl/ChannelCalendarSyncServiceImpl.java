@@ -57,7 +57,7 @@ public class ChannelCalendarSyncServiceImpl implements ChannelCalendarSyncServic
 
     private final SecureRandom secureRandom = new SecureRandom();
 
-    @Value("${app.domain:https://stayaway.io.vn}")
+    @Value("${app.domain:https://stay.shyit.id.vn}")
     private String appDomain;
 
     @Override
@@ -751,7 +751,7 @@ public class ChannelCalendarSyncServiceImpl implements ChannelCalendarSyncServic
                     .append("-").append(item.startDate.format(dateFmt))
                     .append("-").append(item.endDate.format(dateFmt))
                     .append("-").append(seq++)
-                    .append("@stayaway.io.vn\r\n");
+                    .append("@stay.shyit.id.vn\r\n");
             sb.append("DTSTAMP:").append(dtstamp).append("\r\n");
             sb.append("DTSTART;VALUE=DATE:").append(item.startDate.format(dateFmt)).append("\r\n");
             sb.append("DTEND;VALUE=DATE:").append(item.endDate.format(dateFmt)).append("\r\n");
@@ -881,7 +881,7 @@ public class ChannelCalendarSyncServiceImpl implements ChannelCalendarSyncServic
     }
 
     private ChannelResponse toResponse(Channel channel) {
-        String baseUrl = appDomain != null ? appDomain.replaceAll("/+$", "") : "https://stayaway.io.vn";
+        String baseUrl = appDomain != null ? appDomain.replaceAll("/+$", "") : "https://stay.shyit.id.vn";
         String feedUrl = baseUrl + "/api/public/calendar/feeds/" + channel.getFeedToken() + ".ics";
 
         List<ChannelRoomMapping> mappingEntities = channelRoomMappingRepository.findByChannelId(channel.getId());

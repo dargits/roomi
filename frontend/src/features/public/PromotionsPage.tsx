@@ -107,7 +107,7 @@ const PromotionsPage: React.FC = () => {
     title: 'Ưu Đãi & Khuyến Mãi Đặt Phòng',
     description: 'Tổng hợp các chương trình ưu đãi, voucher giảm giá đặt phòng độc quyền tại Stay Away: Early Bird, chiết khấu hội viên, ưu đãi đặt phòng theo đoàn lớn.',
     keywords: 'khuyến mãi khách sạn, mã giảm giá đặt phòng, voucher nghỉ dưỡng, ưu đãi stay away',
-    canonical: 'https://stayaway.io.vn/promotions'
+    canonical: 'https://stay.shyit.id.vn/promotions'
   });
 
   const navigate = useNavigate();

@@ -70,10 +70,10 @@ public class BookingServiceImpl implements BookingService {
     private final plant.stay.service.ChannelCalendarSyncService channelCalendarSyncService;
     private final plant.stay.service.NegotiatedPriceService negotiatedPriceService;
 
-    @Value("${app.domain:https://stayaway.io.vn}")
+    @Value("${app.domain:https://stay.shyit.id.vn}")
     private String appDomain;
 
-    @Value("${app.frontend-url:${app.domain:https://stayaway.io.vn}}")
+    @Value("${app.frontend-url:${app.domain:https://stay.shyit.id.vn}}")
     private String appFrontendUrl;
 
     private String getBaseDomain() {
@@ -83,7 +83,7 @@ public class BookingServiceImpl implements BookingService {
         if (appDomain != null && !appDomain.isBlank() && !appDomain.contains("localhost")) {
             return appDomain.replaceAll("/+$", "");
         }
-        return "https://stayaway.io.vn";
+        return "https://stay.shyit.id.vn";
     }
 
     @Override

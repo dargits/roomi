@@ -76,7 +76,7 @@ const AmenitiesPage: React.FC = () => {
     title: 'Tiện Ích & Dịch Vụ Đẳng Cấp',
     description: 'Khám phá chuỗi tiện ích tiêu chuẩn 5 sao tại Stay Away: hồ bơi ngoài trời, nhà hàng buffet Á - Âu, phòng gym hiện đại, spa thư giãn và dịch vụ đưa đón sân bay.',
     keywords: 'tiện ích khách sạn, dịch vụ khách sạn, hồ bơi, nhà hàng buffet, phòng gym, đưa đón sân bay, stay away',
-    canonical: 'https://stayaway.io.vn/amenities'
+    canonical: 'https://stay.shyit.id.vn/amenities'
   });
 
   const { hotelSetting } = useAppConfig();

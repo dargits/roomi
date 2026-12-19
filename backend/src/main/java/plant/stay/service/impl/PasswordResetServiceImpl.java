@@ -42,7 +42,7 @@ public class PasswordResetServiceImpl implements PasswordResetService {
     private final AuditLogService auditLogService;
     private final plant.stay.service.EmailService emailService;
 
-    @Value("${app.frontend-url:${app.domain:https://stayaway.io.vn}}")
+    @Value("${app.frontend-url:${app.domain:https://stay.shyit.id.vn}}")
     private String appFrontendUrl;
 
     private static final String UPPERCASE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ";
@@ -482,7 +482,7 @@ public class PasswordResetServiceImpl implements PasswordResetService {
         if (appFrontendUrl != null && !appFrontendUrl.isBlank() && !appFrontendUrl.contains("localhost")) {
             return appFrontendUrl.replaceAll("/+$", "");
         }
-        return "https://stayaway.io.vn";
+        return "https://stay.shyit.id.vn";
     }
 
     /**

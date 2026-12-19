@@ -23,7 +23,7 @@ const RoomsPage: React.FC = () => {
     title: 'Danh Sách Phòng & Giá Tốt Nhất',
     description: 'Danh sách các hạng phòng cao cấp tại Stay Away: Phòng Standard, Deluxe, Suite, VIP Family. Đặt phòng trực tuyến nhanh chóng với xác nhận tức thì và giá phòng ưu đãi.',
     keywords: 'phòng khách sạn, phòng deluxe, phòng suite, giá phòng khách sạn, stay away rooms, đặt phòng trực tuyến',
-    canonical: 'https://stayaway.io.vn/rooms'
+    canonical: 'https://stay.shyit.id.vn/rooms'
   });
 
   const { hotelSetting } = useAppConfig();

@@ -22,7 +22,7 @@ const ResetPasswordPage: React.FC = () => {
     title: 'Cập Nhật Mật Khẩu Mới',
     description: 'Thiết lập mật khẩu mới an toàn cho tài khoản nhân viên hệ thống quản lý khách sạn StayAway PMS.',
     keywords: 'đặt lại mật khẩu, reset password, stay away pms',
-    canonical: 'https://stayaway.io.vn/reset-password'
+    canonical: 'https://stay.shyit.id.vn/reset-password'
   });
 
   const { token: routeToken } = useParams<{ token?: string }>();

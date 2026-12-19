@@ -22,13 +22,13 @@ public class ResendEmailServiceImpl implements EmailService {
     @Value("${resend.api-key:${RESEND_API_KEY:}}")
     private String resendApiKey;
 
-    @Value("${resend.from-email:StayAway PMS <noreply@stayaway.io.vn>}")
+    @Value("${resend.from-email:StayAway PMS <noreply@stay.shyit.id.vn>}")
     private String fromEmail;
 
-    @Value("${app.domain:https://stayaway.io.vn}")
+    @Value("${app.domain:https://stay.shyit.id.vn}")
     private String appDomain;
 
-    @Value("${app.frontend-url:${app.domain:https://stayaway.io.vn}}")
+    @Value("${app.frontend-url:${app.domain:https://stay.shyit.id.vn}}")
     private String appFrontendUrl;
 
     public String getBaseDomain() {
@@ -38,7 +38,7 @@ public class ResendEmailServiceImpl implements EmailService {
         if (appDomain != null && !appDomain.isBlank() && !appDomain.contains("localhost")) {
             return appDomain.replaceAll("/+$", "");
         }
-        return "https://stayaway.io.vn";
+        return "https://stay.shyit.id.vn";
     }
 
     private final HttpClient httpClient = HttpClient.newBuilder()
@@ -422,7 +422,7 @@ public class ResendEmailServiceImpl implements EmailService {
         String hotelName = (d.getHotelName() != null && !d.getHotelName().isBlank()) ? d.getHotelName() : "STAYAWAY HOTEL";
         String hotelAddress = (d.getHotelAddress() != null && !d.getHotelAddress().isBlank()) ? d.getHotelAddress() : "Hệ thống Quản lý Khách sạn StayAway";
         String hotelPhone = (d.getHotelPhone() != null && !d.getHotelPhone().isBlank()) ? d.getHotelPhone() : "1900 6868";
-        String hotelEmail = (d.getHotelEmail() != null && !d.getHotelEmail().isBlank()) ? d.getHotelEmail() : "support@stayaway.io.vn";
+        String hotelEmail = (d.getHotelEmail() != null && !d.getHotelEmail().isBlank()) ? d.getHotelEmail() : "support@stay.shyit.id.vn";
 
         String customerName = (d.getCustomerName() != null && !d.getCustomerName().isBlank()) ? d.getCustomerName() : "Quý khách";
         String customerPhone = (d.getCustomerPhone() != null && !d.getCustomerPhone().isBlank()) ? d.getCustomerPhone() : "---";
@@ -678,7 +678,7 @@ public class ResendEmailServiceImpl implements EmailService {
         String hotelName = (d.getHotelName() != null && !d.getHotelName().isBlank()) ? d.getHotelName() : "STAYAWAY HOTEL";
         String hotelAddress = (d.getHotelAddress() != null && !d.getHotelAddress().isBlank()) ? d.getHotelAddress() : "Hệ thống Quản lý Khách sạn StayAway";
         String hotelPhone = (d.getHotelPhone() != null && !d.getHotelPhone().isBlank()) ? d.getHotelPhone() : "1900 6868";
-        String hotelEmail = (d.getHotelEmail() != null && !d.getHotelEmail().isBlank()) ? d.getHotelEmail() : "support@stayaway.io.vn";
+        String hotelEmail = (d.getHotelEmail() != null && !d.getHotelEmail().isBlank()) ? d.getHotelEmail() : "support@stay.shyit.id.vn";
 
         String guestName = (d.getGuestName() != null && !d.getGuestName().isBlank()) ? d.getGuestName() : "Quý khách";
         String guestPhone = (d.getGuestPhone() != null && !d.getGuestPhone().isBlank()) ? d.getGuestPhone() : "---";
@@ -913,7 +913,7 @@ public class ResendEmailServiceImpl implements EmailService {
         String hotelName = (d.getPropertyName() != null && !d.getPropertyName().isBlank()) ? d.getPropertyName() : "STAYAWAY HOTEL";
         String hotelAddress = (d.getHotelAddress() != null && !d.getHotelAddress().isBlank()) ? d.getHotelAddress() : "Hệ thống Quản lý Khách sạn StayAway";
         String hotelPhone = (d.getHotelPhone() != null && !d.getHotelPhone().isBlank()) ? d.getHotelPhone() : "1900 6868";
-        String hotelEmail = (d.getHotelEmail() != null && !d.getHotelEmail().isBlank()) ? d.getHotelEmail() : "support@stayaway.io.vn";
+        String hotelEmail = (d.getHotelEmail() != null && !d.getHotelEmail().isBlank()) ? d.getHotelEmail() : "support@stay.shyit.id.vn";
 
         String guestName = (d.getGuestName() != null && !d.getGuestName().isBlank()) ? d.getGuestName() : "Quý khách";
         String guestPhone = (d.getGuestPhone() != null && !d.getGuestPhone().isBlank()) ? d.getGuestPhone() : "---";

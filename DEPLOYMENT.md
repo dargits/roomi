@@ -2,7 +2,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Release-v1.0.4-indigo?style=for-the-badge&logo=git&logoColor=white" />
-  <img src="https://img.shields.io/badge/Production%20Domain-stayaway.io.vn-6366F1?style=for-the-badge&logo=googlechrome&logoColor=white" />
+  <img src="https://img.shields.io/badge/Production%20Domain-stay.shyit.id.vn-6366F1?style=for-the-badge&logo=googlechrome&logoColor=white" />
   <img src="https://img.shields.io/badge/CI%2FCD-GitHub%20Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white" />
   <img src="https://img.shields.io/badge/Registry-GHCR.io-24292E?style=for-the-badge&logo=github&logoColor=white" />
   <img src="https://img.shields.io/badge/Containers-Docker%20Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white" />
@@ -31,8 +31,8 @@ Tài liệu hướng dẫn triển khai, vận hành và bảo trì toàn diện
 
 | Thuộc tính | Chi tiết cấu hình | Ghi chú vận hành |
 | :--- | :--- | :--- |
-| **Tên miền chính thức** | 🔗 **[https://stayaway.io.vn](https://stayaway.io.vn/)** | SSL/TLS Let's Encrypt tự động gia hạn |
-| **API Backend Endpoint** | `https://stayaway.io.vn/api/v1` | Reverse proxy qua Nginx Host |
+| **Tên miền chính thức** | 🔗 **[https://stay.shyit.id.vn](https://stay.shyit.id.vn/)** | SSL/TLS Let's Encrypt tự động gia hạn |
+| **API Backend Endpoint** | `https://stay.shyit.id.vn/api/v1` | Reverse proxy qua Nginx Host |
 | **Hạ tầng máy chủ** | AWS EC2 Ubuntu Server (VPS) | Kernel Linux x86_64, Docker Engine 24+ |
 | **Reverse Proxy Host** | Nginx Máy Chủ Host | Chuyển tiếp Port 80 (HTTP) $\rightarrow$ 443 (HTTPS) $\rightarrow$ Container `stayaway_frontend` (Port 3000) |
 | **Container Registry** | GitHub Container Registry (`ghcr.io/dargits/*`) | `roomi-backend:latest`, `roomi-frontend:latest` |
@@ -81,7 +81,7 @@ flowchart TD
     %% ==========================================
     %% 3. THỰC THI TỰ ĐỘNG TRÊN MÁY CHỦ VPS
     %% ==========================================
-    subgraph VPS_EXECUTION ["🛡️ 3. VPS AUTOMATION RUNTIME (stayaway.io.vn)"]
+    subgraph VPS_EXECUTION ["🛡️ 3. VPS AUTOMATION RUNTIME (stay.shyit.id.vn)"]
         direction TB
         JOB_DEPLOY --> V1["1. SSH bảo mật qua Private Key (appleboy/ssh-action)"]
         V1 --> V2["2. Git Fetch & Hard Reset về origin/main"]
@@ -99,7 +99,7 @@ flowchart TD
     %% ==========================================
     subgraph PROD_TOPOLOGY ["🌐 4. PRODUCTION TOPOLOGY"]
         direction TB
-        HOST_NGINX["🌍 Host Nginx (Port 80/443 SSL: stayaway.io.vn)"]
+        HOST_NGINX["🌍 Host Nginx (Port 80/443 SSL: stay.shyit.id.vn)"]
         HOST_NGINX -->|Chuyển tiếp Traffic Web /| C_FE["⚛️ stayaway_frontend (Port 3000 -> Nginx Alpine)"]
         HOST_NGINX -->|Chuyển tiếp API /api/v1/| C_BE["☕ stayaway_backend (Port 8080 -> Spring Boot)"]
         C_FE -.->|Nginx Reverse Proxy nội bộ /api/| C_BE
@@ -108,7 +108,7 @@ flowchart TD
     end
 
     V9 --> PROD_TOPOLOGY
-    PROD_TOPOLOGY --> USER_ACCESS["🎉 Hệ thống sẵn sàng phục vụ tại https://stayaway.io.vn"]
+    PROD_TOPOLOGY --> USER_ACCESS["🎉 Hệ thống sẵn sàng phục vụ tại https://stay.shyit.id.vn"]
 ```
 
 ---
@@ -203,7 +203,7 @@ VITE_API_BASE_URL_PROD=/api/v1
 * `CLOUDINARY_API_KEY`: Khóa API Cloudinary.
 * `CLOUDINARY_API_SECRET`: Khóa bí mật Cloudinary.
 * `RESEND_API_KEY`: API Key gửi email giao dịch từ Resend.
-* `RESEND_FROM_EMAIL`: Địa chỉ email người gửi (`StayAway PMS <noreply@stayaway.io.vn>`).
+* `RESEND_FROM_EMAIL`: Địa chỉ email người gửi (`StayAway PMS <noreply@stay.shyit.id.vn>`).
 
 ---
 
@@ -366,7 +366,7 @@ Nếu cần triển khai lại mà không tạo commit mới:
 
 Đăng nhập vào VPS qua SSH:
 ```bash
-ssh ubuntu@stayaway.io.vn -i /path/to/private-key.pem
+ssh ubuntu@stay.shyit.id.vn -i /path/to/private-key.pem
 cd ~/stayaway
 ```
 
@@ -421,7 +421,7 @@ sudo chmod -R 777 ~/stayaway/backups
      docker restart stayaway_backend
      ```
 
-#### Tình huống 2: Lỗi `502 Bad Gateway` khi truy cập https://stayaway.io.vn
+#### Tình huống 2: Lỗi `502 Bad Gateway` khi truy cập https://stay.shyit.id.vn
 * **Nguyên nhân:** Container `stayaway_frontend` đang khởi động lại hoặc Nginx máy chủ Host chưa kết nối được cổng `3000`.
 * **Cách xử lý:**
   1. Kiểm tra cổng 3000 trên VPS: `curl -I http://localhost:3000`.
