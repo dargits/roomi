@@ -64,9 +64,6 @@ public class TelegramBackupServiceImpl implements TelegramBackupService {
                 .build();
     }
 
-    public static final String DEFAULT_SYSTEM_BOT_TOKEN = "8227232435:AAHJJz3XQzLAdrac-ZYyMw0cJbSAWPM4p8Y";
-    public static final String DEFAULT_SYSTEM_CHAT_ID = "6865922651";
-
     private String resolveBotToken() {
         try {
             HotelSetting setting = hotelSettingRepository.findById(1L).orElse(null);
@@ -77,7 +74,7 @@ public class TelegramBackupServiceImpl implements TelegramBackupService {
         if (this.defaultBotToken != null && !this.defaultBotToken.isBlank()) {
             return this.defaultBotToken.trim();
         }
-        return DEFAULT_SYSTEM_BOT_TOKEN;
+        return "";
     }
 
     private boolean isFeatureEnabled() {
@@ -108,9 +105,6 @@ public class TelegramBackupServiceImpl implements TelegramBackupService {
 
         if (uniqueIds.isEmpty() && this.defaultChatId != null && !this.defaultChatId.isBlank()) {
             uniqueIds.add(this.defaultChatId.trim());
-        }
-        if (uniqueIds.isEmpty()) {
-            uniqueIds.add(DEFAULT_SYSTEM_CHAT_ID);
         }
         return new ArrayList<>(uniqueIds);
     }
@@ -278,7 +272,7 @@ public class TelegramBackupServiceImpl implements TelegramBackupService {
 
     private String resolveDirectDownloadUrl(String fileId, String token) {
         if (fileId == null) {
-            return "https://t.me/ohhwsbot";
+            return null;
         }
         try {
             String getFileUrl = String.format("https://api.telegram.org/bot%s/getFile?file_id=%s", token, fileId);
@@ -295,7 +289,7 @@ public class TelegramBackupServiceImpl implements TelegramBackupService {
         } catch (Exception ex) {
             log.warn("Không thể lấy file_path trực tiếp từ Telegram: {}", ex.getMessage());
         }
-        return "https://t.me/ohhwsbot";
+        return null;
     }
 
     private String extractJsonString(String json, String key) {

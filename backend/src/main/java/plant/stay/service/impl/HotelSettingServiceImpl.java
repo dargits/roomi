@@ -154,8 +154,8 @@ public class HotelSettingServiceImpl implements HotelSettingService {
                 .priceSuggestionConfigured(setting.getPriceSuggestionConfigured() != null ? setting.getPriceSuggestionConfigured() : true)
                 .googleApiKeys(setting.getGoogleApiKeys())
                 .telegramBotToken(setting.getTelegramBotToken())
-                .telegramChatIds(setting.getTelegramChatIds() != null && !setting.getTelegramChatIds().isBlank() ? setting.getTelegramChatIds() : "6865922651")
-                .telegramBackupEnabled(setting.getTelegramBackupEnabled() != null ? setting.getTelegramBackupEnabled() : true)
+                .telegramChatIds(setting.getTelegramChatIds() != null ? setting.getTelegramChatIds() : "")
+                .telegramBackupEnabled(setting.getTelegramBackupEnabled() != null ? setting.getTelegramBackupEnabled() : false)
                 .build();
     }
 }
