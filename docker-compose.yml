@@ -86,7 +86,8 @@ services:
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL:-StayAway PMS <noreply@stayaway.io.vn>}
       # Giới hạn heap JVM cho máy 1 GB
-      JAVA_TOOL_OPTIONS: "-Xms128m -Xmx320m -XX:+UseSerialGC -Xss512k"
+      # Ghi đè JAVA_OPTS của Dockerfile (mặc định -Xmx512m + G1GC, quá lớn cho 1 GB)
+      JAVA_OPTS: "-Xms128m -Xmx320m -XX:+UseSerialGC -Xss512k"
     volumes:
       - ./backups:/app/backups
     mem_limit: 600m
