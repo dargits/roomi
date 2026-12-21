@@ -1,0 +1,14 @@
+{
+  "name": "roomi-screenshots",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Playwright script to capture and optimize screenshots of StayAway (Roomi) PMS",
+  "scripts": {
+    "screenshots": "node capture.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.52.0",
+    "sharp": "^0.34.1"
+  }
+}
