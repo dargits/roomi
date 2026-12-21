@@ -19,16 +19,29 @@
   <img src="https://img.shields.io/badge/AWS-EC2-FF9900?logo=amazonwebservices&logoColor=white" alt="AWS EC2" />
 </p>
 
-<!-- TODO: thêm ảnh/GIF demo vào docs/images/ rồi bỏ comment dòng dưới
-<p align="center"><img src="docs/images/demo.gif" alt="Demo Lưu Trú Số" width="900" /></p>
--->
-
 Lưu Trú Số số hóa trọn vòng đời vận hành một cơ sở lưu trú: cổng đặt phòng tự phục vụ, check-in bằng QR trên CCCD gắn chip, giá động theo mùa và ngày lễ, buồng phòng nghiệm thu 2 bước, đồng bộ lịch OTA qua iCal, thanh toán VietQR, duyệt công nợ nhiều cấp và báo cáo ADR / RevPAR / Occupancy.
+
+---
+
+## 🖼️ Ảnh giao diện
+
+<p align="center">
+  <img src="docs/screenshots/cover.png" alt="StayAway PMS — Sơ đồ phòng theo tầng" width="100%" />
+</p>
+
+| | |
+| :---: | :---: |
+| ![Trang đăng nhập](docs/screenshots/01-login.png)<br/>**Trang đăng nhập** | ![Tổng quan hệ thống](docs/screenshots/02-dashboard.png)<br/>**Tổng quan quản trị (Dashboard)** |
+| ![Sơ đồ phòng](docs/screenshots/03-room-map.png)<br/>**Sơ đồ phòng theo tầng & trạng thái màu** | ![Lịch đặt phòng](docs/screenshots/04-booking-calendar.png)<br/>**Lịch / timeline đặt phòng** |
+| ![Màn hình nhận phòng](docs/screenshots/06-checkin.png)<br/>**Nhận phòng (Check-in) & cập nhật CCCD** | ![Chi tiết hóa đơn](docs/screenshots/07-invoice.png)<br/>**Chi tiết hóa đơn & lịch sử thanh toán** |
+| ![Quản lý buồng phòng](docs/screenshots/08-housekeeping.png)<br/>**Danh sách công việc buồng phòng** | ![Báo cáo doanh thu](docs/screenshots/09-reports.png)<br/>**Báo cáo doanh thu & biểu đồ theo ngày** |
+| ![Quản lý nhân sự và vai trò](docs/screenshots/10-roles.png)<br/>**Quản lý nhân sự & phân quyền vai trò** | |
 
 ---
 
 ## 📑 Mục lục
 
+- [Ảnh giao diện](#️-ảnh-giao-diện)
 - [Tính năng](#-tính-năng)
 - [Phân quyền (RBAC)](#-phân-quyền-rbac)
 - [Kiến trúc](#️-kiến-trúc)
@@ -36,6 +49,7 @@ Lưu Trú Số số hóa trọn vòng đời vận hành một cơ sở lưu tr�
 - [CI/CD & triển khai](#-cicd--triển-khai)
 - [Chạy thử trên máy](#-chạy-thử-trên-máy)
 - [Kiểm thử](#-kiểm-thử)
+- [Cập nhật ảnh chụp màn hình](#-cập-nhật-ảnh-chụp-màn-hình)
 - [Cấu trúc thư mục](#-cấu-trúc-thư-mục)
 - [Tài liệu khác](#-tài-liệu-khác)
 
@@ -169,6 +183,26 @@ cd frontend && npm test
 ```
 
 Mọi pull request và mọi lần push đều chạy toàn bộ test trên GitHub Actions; chỉ khi tất cả đều qua thì mới build image và deploy.
+
+---
+
+## 📸 Cập nhật ảnh chụp màn hình
+
+Bộ ảnh trong `docs/screenshots/` được chụp tự động ở chế độ **chỉ đọc** bằng Playwright (`scripts/screenshots/capture.mjs`) và tối ưu PNG/WebP bằng `sharp`.
+
+Các biến môi trường cần thiết:
+- `ROOMI_URL`: địa chỉ server cần chụp.
+- `ROOMI_USER`, `ROOMI_PASS`: tài khoản quản lý (`OWNER`) để chụp tổng quan, sơ đồ phòng, báo cáo, phân quyền.
+- `ROOMI_LOW_USER`, `ROOMI_LOW_PASS` *(tùy chọn)*: tài khoản lễ tân (`RECEPTIONIST`) để chụp lịch đặt phòng, check-in, hóa đơn, buồng phòng.
+
+Ví dụ chạy trên PowerShell (chạy `npm install` và `npx playwright install chromium` trong `scripts/screenshots` ở lần đầu):
+
+```powershell
+cd scripts/screenshots
+$env:ROOMI_URL="https://stay.shyit.id.vn"; $env:ROOMI_USER="..."; $env:ROOMI_PASS="..."
+$env:ROOMI_LOW_USER="..."; $env:ROOMI_LOW_PASS="..."
+npm run screenshots
+```
 
 ---
 

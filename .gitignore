@@ -177,6 +177,8 @@ backups/
 **/backups/
 test-results/
 playwright-report/
+scripts/screenshots/.auth/
+scripts/screenshots/node_modules/
 surefire-reports/
 *.tsbuildinfo
 .eslintcache
