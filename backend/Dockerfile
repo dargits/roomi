@@ -15,7 +15,7 @@ RUN mvn clean package -DskipTests -B
 # ==========================================
 # GIAI ĐOẠN 2: RUNTIME NHẸ VỚI JRE 17 ALPINE
 # ==========================================
-FROM eclipse-temurin:17-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 WORKDIR /app
 
 # Tạo user không đặc quyền và cấp quyền cho thư mục ứng dụng / thư mục sao lưu
