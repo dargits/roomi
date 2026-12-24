@@ -1,7 +1,7 @@
 # ==========================================
 # GIAI ĐOẠN 1: BUILD FRONTEND DIST
 # ==========================================
-FROM node:20-alpine AS builder
+FROM node:25-alpine AS builder
 WORKDIR /app
 
 # Copy package.json và lockfile
