@@ -1,7 +1,7 @@
 # ==========================================
 # GIAI ĐOẠN 1: BUILD JAR BẰNG MAVEN
 # ==========================================
-FROM maven:3.9.6-eclipse-temurin-17-alpine AS builder
+FROM maven:3.10.2-eclipse-temurin-27-alpine AS builder
 WORKDIR /app
 
 # Copy tệp pom.xml và tải trước các dependency để tận dụng Docker cache
